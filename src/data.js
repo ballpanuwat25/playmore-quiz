@@ -58,7 +58,7 @@ const QUESTIONS = [
     ['เห็นนะ แต่รอให้คนอื่นทักก่อน', 'plum', 'ninja', 'grape'],
     ['เปิดโพลนัดเจอ ล็อกวันเลย', 'block', 'apple', 'sport'],
     ['ก็ดีนะ สงบดี', 'mango', 'grape', 'ninja'],
-    ['โยนคำถามแปลก ๆ ลงไปกลางวง', 'lychee', 'watermelon', 'grape'] ] },
+    ['ส่งคลิปเด็ด ๆ ในโซเชียลลงไปกลางกลุ่ม', 'lychee', 'watermelon', 'grape'] ] },
   { who: 'sport', q: 'เข้าคาเฟ่ที่ไม่เคยไป คุณสั่งอะไร', a: [
     ['เมนูชื่อแปลกที่สุดในร้าน', 'lychee', 'lime', 'grape'],
     ['แก้วที่ถ่ายรูปขึ้นที่สุด', 'fashion', 'watermelon', 'lychee'],
