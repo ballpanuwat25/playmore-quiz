@@ -168,37 +168,60 @@ async function card(t) {
   // measured by hand: iPhone Safari ignored textAlign = 'center' here and ran every line off the right edge
   const center = (text, x, y) => c.fillText(text, x - c.measureText(text).width / 2, y);
   const fit = (text, x, y, weight, size, max) => { do font(weight, size); while (c.measureText(text).width > max && (size -= 2) > 24); center(text, x, y); };
+  const ink = '#1D1A1C', L = 80, R = W - 80, LINE = 50;
+  const box = (color, x, y, w, h, r) => { c.fillStyle = color; c.beginPath(); (c.roundRect || c.rect).call(c, x, y, w, h, r); c.fill(); c.fillStyle = ink; };
+  const lines = text => {
+    font(400, 36);
+    const parts = window.Intl?.Segmenter ? Array.from(new Intl.Segmenter('th', { granularity: 'word' }).segment(text), s => s.segment) : text.split(/(?= )/);
+    // a space or ๆ stays with the word before it, so no line starts with one
+    const words = parts.reduce((all, p) => { if (all.length && /^[\sๆ”]+$/.test(p)) all[all.length - 1] += p; else all.push(p); return all; }, []);
+    const wrap = max => words.reduce((out, w) => {
+      if (c.measureText((out.at(-1) + w).trim()).width > max) out.push('');
+      out[out.length - 1] += w;
+      return out;
+    }, ['']);
+    let max = R - L, best = wrap(max);
+    // pull the column in a little when the last line would hold only a word or two
+    for (let m = max; m > max - 200 && c.measureText(best.at(-1)).width < max * 0.3; m -= 10) if (wrap(m).length === best.length) best = wrap(m);
+    return best.map(line => line.trim());
+  };
+  const notes = [['ของดีที่คุณมี', lines(t.good)], ['ขอเตือนด้วยความรัก', lines(t.care)]];
+
+  // laid out from the bottom up: the character takes whatever height the texts leave
+  const palsY = 1626, notesY = palsY - 14 - notes.reduce((h, [, l]) => h + 80 + l.length * LINE, 0), mixY = notesY - 246, hill = mixY - 46;
   c.fillStyle = t.bg; c.fillRect(0, 0, W, H);
-  c.fillStyle = '#fff'; c.beginPath(); c.ellipse(W / 2, 1960, 1250, 875, 0, 0, 7); c.fill();
-  const ink = '#1D1A1C';
+  c.fillStyle = '#fff'; c.beginPath(); c.ellipse(W / 2, hill + 520, 1250, 520, 0, 0, 7); c.fill(); c.fillRect(0, hill + 400, W, H);
   c.fillStyle = ink;
-  // the top 200px stay empty: Instagram and Facebook lay their own buttons there
-  c.drawImage(logo, W / 2 - 145, 200, 290, 290 * 1070 / 2580);
-  fit('ฉันเป็น', W / 2, 380, 400, 46, 900);
-  fit(t.name, W / 2, 512, 600, 106, 940);
-  fit(t.tag, W / 2, 586, 600, 50, 940);
-  c.drawImage(body, W / 2 - 280, 600, 560, 560);
-  font(400, 40);
-  const words = window.Intl?.Segmenter ? Array.from(new Intl.Segmenter('th', { granularity: 'word' }).segment(t.text), s => s.segment) : t.text.split(/(?= )/);
-  const wrap = max => words.reduce((lines, w) => {
-    if (c.measureText(lines.at(-1) + w).width > max) lines.push('');
-    lines[lines.length - 1] += w;
-    return lines;
-  }, ['']);
-  // narrow the column while the line count holds, so no word is left alone on the last line
-  let max = 890;
-  const count = wrap(max).length;
-  while (wrap(max - 10).length === count) max -= 10;
-  wrap(max).forEach((line, i) => center(line.trim(), W / 2, 1216 + (4 - count) * 29 + i * 58));
-  [['คู่ซี้', buddy, buddyArt], ['คู่กัด', clash, clashArt]].forEach(([label, pal, art], i) => {
-    const x = 95 + i * 455, mid = x + 435 / 2;
-    c.fillStyle = pal.bg; c.beginPath(); (c.roundRect || c.rect).call(c, x, 1430, 435, 314, 52); c.fill();
-    c.fillStyle = ink;
-    fit(label, mid, 1482, 400, 36, 380);
-    c.drawImage(art, mid - 92, 1490, 184, 184);
-    fit(pal.name, mid, 1708, 600, 38, 390);
+  // the top stays empty: Instagram and Facebook lay their own buttons there
+  c.drawImage(logo, W / 2 - 115, 180, 230, 230 * 1070 / 2580);
+  fit('ฉันเป็น', W / 2, 326, 400, 42, 900);
+  fit(t.name, W / 2, 440, 600, 100, 940);
+  fit(t.tag, W / 2, 508, 600, 46, 940);
+  const size = hill + 34 - 516;
+  c.drawImage(body, W / 2 - size / 2, 516, size, size);
+
+  font(600, 42); c.fillText('ส่วนผสมหลัก', L, mixY + 40);
+  t.mix.forEach(([label, value], i) => {
+    const y = mixY + 98 + i * 54, x = 500, w = R - 110 - x;
+    font(400, 36); c.fillText(label, L, y);
+    c.globalAlpha = 0.36; box(t.bg, x, y - 25, w, 26, 13); c.globalAlpha = 1;
+    box(t.hot, x, y - 25, Math.max(26, w * value / 100), 26, 13);
+    font(600, 36); c.fillText(value + '%', R - c.measureText(value + '%').width, y);
   });
-  fit('แล้วคุณล่ะ เป็นขนมอะไร?', W / 2, 1822, 600, 48, 900);
+  notes.reduce((y, [title, text]) => {
+    font(600, 42); c.fillText(title, L, y + 40);
+    font(400, 36); text.forEach((line, i) => c.fillText(line, L, y + 92 + i * LINE));
+    return y + 80 + text.length * LINE;
+  }, notesY);
+  [['คู่ซี้', buddy, buddyArt], ['คู่กัด', clash, clashArt]].forEach(([label, pal, art], i) => {
+    const x = L + i * 470, left = x + 158, room = 450 - 158 - 18;
+    box(pal.bg, x, palsY, 450, 150, 44);
+    c.drawImage(art, x + 14, palsY + 9, 132, 132);
+    font(400, 34); c.fillText(label, left, palsY + 62);
+    let px = 40; do font(600, px); while (c.measureText(pal.name).width > room && (px -= 1) > 24);
+    c.fillText(pal.name, left, palsY + 112);
+  });
+  fit('แล้วคุณล่ะ เป็นขนมอะไร?', W / 2, 1846, 600, 46, 900);
   return new Promise((ok, no) => canvas.toBlob(b => b ? ok(b) : no(), 'image/png'));
 }
 
