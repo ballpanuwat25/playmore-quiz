@@ -14,7 +14,7 @@ const memory = {
   load() {
     try {
       const saved = JSON.parse(sessionStorage.picks || '[]');
-      return Array.isArray(saved) && saved.length <= QUESTIONS.length && saved.every(n => [0, 1, 2, 3].includes(n)) ? saved : [];
+      return Array.isArray(saved) && saved.length <= QUESTIONS.length && saved.every(n => [0, 1, 2, 3, 4].includes(n)) ? saved : [];
     } catch { return []; }
   },
 };
@@ -115,7 +115,7 @@ function reveal(t, second) {
   const ready = card(t).then(b => blob = b, () => null);
   on('[data-save]', async () => { await ready; blob ? openPhoto(t, blob) : say('ทำรูปไม่สำเร็จ ลองแคปหน้าจอแทนได้เลย'); });
   on('[data-share]', async () => {
-    const text = `เราเป็น${t.name} “${t.tag}” แล้วเธอล่ะ เป็นขนมอะไรใน Playmore?`;
+    const text = `เราเป็น${t.name} “${t.tag}” แล้วคุณล่ะ เป็นขนมอะไรใน Playmore?`;
     const url = online ? location.origin + location.pathname + '#' + t.id : '';
     const files = blob ? [new File([blob], `playmore-${t.id}.png`, { type: 'image/png' })] : [];
     const message = url ? `${text} ${url}` : text;
@@ -160,27 +160,45 @@ function openPhoto(t, blob) {
 
 async function card(t) {
   const load = async src => { const img = new Image(); img.src = src; await img.decode(); return img; };
-  const [body, logo] = await Promise.all([load(ART[t.id]), load(ART.logo), document.fonts.load('600 80px Mitr', 'ก'), document.fonts.load('400 40px Mitr', 'ก'), document.fonts.load('600 40px Baloo', 'P')]);
+  const buddy = byId(t.buddy), clash = byId(t.clash);
+  const [body, logo, buddyArt, clashArt] = await Promise.all([ART[t.id], ART.logo, ART[buddy.id], ART[clash.id]].map(load));
+  await Promise.all([document.fonts.load('600 80px Mitr', 'ก'), document.fonts.load('400 40px Mitr', 'ก'), document.fonts.load('600 40px Baloo', 'P')]);
   const canvas = document.createElement('canvas'), W = canvas.width = 1080, H = canvas.height = 1920, c = canvas.getContext('2d');
   const font = (weight, size) => { c.font = `${weight} ${size}px Mitr, Baloo, sans-serif`; };
-  const fit = (text, y, weight, size, max) => { do font(weight, size); while (c.measureText(text).width > max && (size -= 4) > 30); c.fillText(text, W / 2, y); };
+  // measured by hand: iPhone Safari ignored textAlign = 'center' here and ran every line off the right edge
+  const center = (text, x, y) => c.fillText(text, x - c.measureText(text).width / 2, y);
+  const fit = (text, x, y, weight, size, max) => { do font(weight, size); while (c.measureText(text).width > max && (size -= 2) > 24); center(text, x, y); };
   c.fillStyle = t.bg; c.fillRect(0, 0, W, H);
-  c.fillStyle = '#fff'; c.beginPath(); c.ellipse(W / 2, 1960, 1000, 660, 0, 0, 7); c.fill();
-  c.drawImage(logo, W / 2 - 160, 110, 320, 320 * 1070 / 2580);
-  c.fillStyle = '#1D1A1C'; c.textAlign = 'center';
-  fit('ฉันเป็น', 350, 400, 54, 900);
-  fit(t.name, 470, 600, 112, 960);
-  fit(t.tag, 556, 600, 54, 960);
-  c.drawImage(body, 140, 590, 800, 800);
-  font(400, 43);
+  c.fillStyle = '#fff'; c.beginPath(); c.ellipse(W / 2, 1960, 1250, 875, 0, 0, 7); c.fill();
+  const ink = '#1D1A1C';
+  c.fillStyle = ink;
+  // the top 200px stay empty: Instagram and Facebook lay their own buttons there
+  c.drawImage(logo, W / 2 - 145, 200, 290, 290 * 1070 / 2580);
+  fit('ฉันเป็น', W / 2, 380, 400, 46, 900);
+  fit(t.name, W / 2, 512, 600, 106, 940);
+  fit(t.tag, W / 2, 586, 600, 50, 940);
+  c.drawImage(body, W / 2 - 280, 600, 560, 560);
+  font(400, 40);
   const words = window.Intl?.Segmenter ? Array.from(new Intl.Segmenter('th', { granularity: 'word' }).segment(t.text), s => s.segment) : t.text.split(/(?= )/);
-  let line = '', y = 1455;
-  for (const w of words) {
-    if (c.measureText(line + w).width > 880) { c.fillText(line.trim(), W / 2, y); line = ''; y += 66; }
-    line += w;
-  }
-  c.fillText(line.trim(), W / 2, y);
-  fit('แล้วคุณล่ะ เป็นขนมอะไร?', 1846, 600, 50, 900);
+  const wrap = max => words.reduce((lines, w) => {
+    if (c.measureText(lines.at(-1) + w).width > max) lines.push('');
+    lines[lines.length - 1] += w;
+    return lines;
+  }, ['']);
+  // narrow the column while the line count holds, so no word is left alone on the last line
+  let max = 890;
+  const count = wrap(max).length;
+  while (wrap(max - 10).length === count) max -= 10;
+  wrap(max).forEach((line, i) => center(line.trim(), W / 2, 1216 + (4 - count) * 29 + i * 58));
+  [['คู่ซี้', buddy, buddyArt], ['คู่ป่วน', clash, clashArt]].forEach(([label, pal, art], i) => {
+    const x = 95 + i * 455, mid = x + 435 / 2;
+    c.fillStyle = pal.bg; c.beginPath(); (c.roundRect || c.rect).call(c, x, 1430, 435, 314, 52); c.fill();
+    c.fillStyle = ink;
+    fit(label, mid, 1482, 400, 36, 380);
+    c.drawImage(art, mid - 92, 1490, 184, 184);
+    fit(pal.name, mid, 1708, 600, 38, 390);
+  });
+  fit('แล้วคุณล่ะ เป็นขนมอะไร?', W / 2, 1822, 600, 48, 900);
   return new Promise((ok, no) => canvas.toBlob(b => b ? ok(b) : no(), 'image/png'));
 }
 

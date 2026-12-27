@@ -40,7 +40,9 @@ h1:focus, h2:focus { outline: none; }
 .logo { width: 116px; margin-right: auto; }
 
 /* every screen is the same picture: a snack standing on a white hill */
-.screen { min-height: 100svh; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+.screen { min-height: 100svh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+/* keeps the ground white behind the phone's toolbar, where the page colour used to show as a stripe */
+.screen:has(.hill) { box-shadow: 0 60vh 0 white; }
 .hill { position: relative; z-index: 1; width: 100%; background: white; padding: 0 20px calc(28px + env(safe-area-inset-bottom)); }
 .hill::before { content: ''; position: absolute; z-index: -1; left: 50%; top: -34px; width: max(150%, 720px); height: 200px; translate: -50%; border-radius: 50%; background: white; }
 .hill > * { position: relative; }
@@ -135,9 +137,11 @@ dialog::backdrop { background: rgb(29 26 28 / .6); }
   .home .hill { padding-bottom: 28px; }
   .ask h2 { font-size: 2.5rem; padding-top: 1svh; }
   .answers { grid-template-columns: 1fr 1fr; max-width: 860px; padding: 20px 0 16px; }
-  .answers button { min-height: 76px; }
+  .answers button { min-height: 68px; }
+  .answers button:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
   .hill::before { width: 190%; top: -50px; height: 420px; }
 }
+@media (max-height: 760px) and (max-width: 899px) { .answers { gap: 8px; } .answers button { min-height: 52px; padding-block: 6px; font-size: 1.0625rem; } }
 @media (max-height: 600px) { .peek { flex-basis: 84px; min-height: 84px; } .hero { min-height: 150px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before { animation: none !important; transition: none !important; }
@@ -156,7 +160,7 @@ const TYPES = [
     text: 'ห้องจะเงียบแค่ไหน คุณเดินเข้าไปสามนาทีก็มีคนหัวเราะแล้ว คุณยอมปล่อยมุกแป้กเองดีกว่าปล่อยให้คนอื่นเกร็ง เพื่อนเลยชอบชวนคุณไปทุกงาน แม้แต่งานที่คุณไม่รู้จักเจ้าภาพ',
     good: 'ทำให้คนเพิ่งเจอกันคุยกันรู้เรื่อง', care: 'วันที่เหนื่อยก็ไม่ต้องฮาก็ได้นะ',
     mix: [['ความฮา', 98], ['เสียงดัง', 90], ['เขินเป็น', 15]], buddy: 'cola', clash: 'ninja', hint: 'ความฮาแบบแตงโม' },
-  { id: 'lychee', file: '02_lychee', bg: '#4CC3F7', hot: '#F22623', name: 'ลูกอมลิ้นจี่', tag: 'เจ้าหนูขี้สงสัย',
+  { id: 'lychee', file: '02_lychee', bg: '#4CC3F7', hot: '#F22623', name: 'ลูกอมลิ้นจี่', tag: 'นักสำรวจขี้สงสัย',
     text: 'คำว่า “อันนี้คืออะไร” ออกจากปากคุณวันละหลายรอบ เห็นเมนูแปลกต้องสั่ง เห็นซอยใหม่ต้องเลี้ยวเข้าไปดู คุณรู้เรื่องจุกจิกเยอะจนเพื่อนเลิกเปิดกูเกิล แล้วหันมาถามคุณแทน',
     good: 'ทำเรื่องธรรมดาให้น่าตื่นเต้น', care: 'เปิดค้างไว้ 47 แท็บ ปิดบ้างก็ได้',
     mix: [['อยากรู้', 99], ['กล้าลอง', 85], ['อยู่นิ่งได้', 12]], buddy: 'block', clash: 'mango', hint: 'ความอยากรู้แบบลิ้นจี่' },
@@ -164,8 +168,8 @@ const TYPES = [
     text: 'ปากบอกว่า “ไม่ได้ห่วงนะ แค่ผ่านมา” แต่บ้านคุณอยู่คนละทาง คุณไม่ค่อยพูดคำหวาน แต่จำได้หมดว่าใครแพ้อะไร ใครต้องกลับบ้านก่อนกี่โมง คนที่สนิทกับคุณรู้ดีว่าโดนบ่นคือโดนรัก',
     good: 'ดูแลคนแบบไม่ต้องประกาศ', care: 'บางทีพูดตรง ๆ ว่าคิดถึงก็ได้',
     mix: [['ปากแข็ง', 97], ['ใจอ่อน', 94], ['ยอมรับ', 3]], buddy: 'apple', clash: 'lime', hint: 'ความปากแข็งแบบบ๊วย' },
-  { id: 'apple', file: '04_apple', bg: '#8FE3CB', hot: '#D8121F', name: 'ลูกอมแอปเปิ้ล', tag: 'คุณแม่ประจำกลุ่ม',
-    text: 'กระเป๋าคุณมีทิชชู่ ยาดม พลาสเตอร์ และขนมอีกสองห่อ เผื่อใครหิว คุณเป็นคนแรกที่ทักว่า “ถึงบ้านยัง” และเป็นคนสุดท้ายที่นอนถ้ายังมีคนไม่ตอบ อยู่ใกล้คุณแล้วคนอื่นสบายใจแบบไม่รู้ตัว',
+  { id: 'apple', file: '04_apple', bg: '#8FE3CB', hot: '#D8121F', name: 'ลูกอมแอปเปิ้ล', tag: 'สายดูแลประจำกลุ่ม',
+    text: 'กระเป๋าคุณมีพาวเวอร์แบงก์ ยาดม พลาสเตอร์ และขนมอีกสองห่อ เผื่อใครหิว คุณเป็นคนแรกที่ทักว่า “ถึงบ้านยัง” และเป็นคนสุดท้ายที่นอนถ้ายังมีคนไม่ตอบ อยู่ใกล้คุณแล้วคนอื่นสบายใจแบบไม่รู้ตัว',
     good: 'จำได้ว่าใครชอบและไม่ชอบอะไร', care: 'อย่าลืมถามตัวเองด้วยว่ากินข้าวยัง',
     mix: [['อบอุ่น', 99], ['พกของครบ', 92], ['ขอให้คนอื่นช่วย', 10]], buddy: 'grape', clash: 'cola', hint: 'ความใจดีแบบแอปเปิ้ล' },
   { id: 'grape', file: '05_grape', bg: '#FFC1E0', hot: '#9A4CCB', name: 'ลูกอมองุ่น', tag: 'นักฝันตาปรือ',
@@ -184,12 +188,12 @@ const TYPES = [
     text: 'คุณมีเพลงประกอบให้ทุกช่วงของชีวิต ตั้งแต่แปรงฟันยันรอรถเมล์ คุณไม่ได้พยายามเท่ แค่ทำสิ่งที่ชอบแบบสุดทาง แล้วคนอื่นก็อยากโยกตามเอง ใครบอกให้ลดเสียงลง คุณจะเพิ่มอีกสองขีด',
     good: 'เป็นตัวเองได้เต็มร้อยทุกที่', care: 'เพื่อนบ้านอาจยังไม่พร้อมตอนตีสอง',
     mix: [['ความเท่', 96], ['ความซ่า', 94], ['ความเบา', 6]], buddy: 'watermelon', clash: 'apple', hint: 'ความซ่าแบบเทปโคล่า' },
-  { id: 'fashion', file: '09_tape_strawberry', bg: '#CDBBFF', hot: '#FF5F98', name: 'เทปสตรอว์เบอร์รี', tag: 'ตัวแม่เรื่องความปัง',
-    text: 'แค่ลงไปซื้อน้ำหน้าปากซอย คุณก็ยังแมตช์สีรองเท้ากับถุงผ้า คุณรู้ว่าแสงตรงไหนสวย มุมไหนรอด และเพื่อนทั้งแก๊งมีรูปโปรไฟล์ดี ๆ ใช้ก็เพราะคุณ ความมั่นใจของคุณติดต่อกันได้',
-    good: 'มองเห็นมุมสวยของทุกคน', care: 'รูปแรกก็สวยแล้ว ไม่ต้องถ่าย 80 รูป',
-    mix: [['ความปัง', 99], ['ขี้เล่น', 88], ['พร้อมออกจากบ้าน', 9]], buddy: 'lychee', clash: 'block', hint: 'ความปังแบบเทปสตรอว์เบอร์รี' },
+  { id: 'fashion', file: '09_tape_strawberry', bg: '#CDBBFF', hot: '#FF5F98', name: 'เทปสตรอว์เบอร์รี', tag: 'ตัวตึงเรื่องสไตล์',
+    text: 'แค่ลงไปซื้อน้ำหน้าปากซอย คุณก็ยังแมตช์สีรองเท้ากับหมวก คุณรู้ว่าแสงตรงไหนดี มุมไหนรอด และเพื่อนทั้งแก๊งมีรูปโปรไฟล์ดี ๆ ใช้ก็เพราะคุณ ความมั่นใจของคุณติดต่อกันได้',
+    good: 'มองเห็นมุมดูดีของทุกคน', care: 'รูปแรกก็ดูดีแล้ว ไม่ต้องถ่าย 80 รูป',
+    mix: [['สไตล์', 99], ['ขี้เล่น', 88], ['พร้อมออกจากบ้าน', 9]], buddy: 'lychee', clash: 'block', hint: 'ความมีสไตล์แบบเทปสตรอว์เบอร์รี' },
   { id: 'lime', file: '10_gummy_lime_chili', bg: '#FFE45C', hot: '#4DB81E', name: 'กัมมี่มะนาวพริกเกลือ', tag: 'ตัวแสบใจเต็มร้อย',
-    text: 'ใครพูดว่า “ไม่กล้าหรอก” เท่ากับกดปุ่มสตาร์ตคุณแล้ว คุณคิดอะไรก็พูด โกรธไวแต่หายไวกว่า และถ้ามีใครมาแกล้งเพื่อน คุณจะยืนอยู่แถวหน้าสุดก่อนที่เพื่อนจะทันรู้ตัว',
+    text: 'ใครพูดว่า “ไม่กล้าหรอก” เท่ากับจุดไฟให้คุณแล้ว คุณคิดอะไรก็พูด โกรธไวแต่หายไวกว่า และถ้ามีใครมาแกล้งเพื่อน คุณจะยืนอยู่แถวหน้าสุดก่อนที่เพื่อนจะทันรู้ตัว',
     good: 'จริงใจ ไม่พูดลับหลังใคร', care: 'นับหนึ่งถึงสามก่อนกดส่งข้อความ',
     mix: [['ความแซ่บ', 99], ['ความกล้า', 95], ['ความใจเย็น', 7]], buddy: 'sport', clash: 'plum', hint: 'ความแซ่บแบบมะนาว' },
   { id: 'mango', file: '11_gummy_mango_chili', bg: '#FFB199', hot: '#6DB015', name: 'กัมมี่มะม่วงพริกเกลือ', tag: 'ชิลเป็นอาชีพ',
@@ -203,53 +207,62 @@ const TYPES = [
 ];
 
 // who: the snack peeking over the question, never one of that question's main answers.
-// Each answer: [text, main (+4), second (+2), third (+1)]. Every snack is "main" exactly three times.
+// Each answer: [text, main (+4), second (+2), third (+1)]. Every snack is "main" three or four times.
 const QUESTIONS = [
   { who: 'cola', q: 'แชตกลุ่มเงียบมาสามวันแล้ว คุณจะ…', a: [
     ['ส่งมีมปลุกวิญญาณทุกคน', 'watermelon', 'fashion', 'cola'],
     ['เห็นนะ แต่รอให้คนอื่นทักก่อน', 'plum', 'ninja', 'grape'],
     ['เปิดโพลนัดเจอ ล็อกวันเลย', 'block', 'apple', 'sport'],
-    ['ก็ดีนะ สงบดี', 'mango', 'grape', 'ninja'] ] },
+    ['ก็ดีนะ สงบดี', 'mango', 'grape', 'ninja'],
+    ['โยนคำถามแปลก ๆ ลงไปกลางวง', 'lychee', 'watermelon', 'grape'] ] },
   { who: 'sport', q: 'เข้าคาเฟ่ที่ไม่เคยไป คุณสั่งอะไร', a: [
     ['เมนูชื่อแปลกที่สุดในร้าน', 'lychee', 'lime', 'grape'],
     ['แก้วที่ถ่ายรูปขึ้นที่สุด', 'fashion', 'watermelon', 'lychee'],
     ['อะไรก็ได้ที่เปรี้ยวจี๊ดสุด ๆ', 'lime', 'cola', 'sport'],
-    ['ถามเพื่อนก่อน จะได้สั่งมาแบ่งกัน', 'apple', 'plum', 'fashion'] ] },
+    ['ถามเพื่อนก่อน จะได้สั่งมาแบ่งกัน', 'apple', 'plum', 'fashion'],
+    ['กาแฟดำแก้วเดิม ไม่ต้องถาม', 'plum', 'ninja', 'block'] ] },
   { who: 'grape', q: 'เพื่อนมาสายไปครึ่งชั่วโมง', a: [
     ['บ่นยับ แต่สั่งน้ำรอไว้ให้แล้ว', 'plum', 'apple', 'lime'],
     ['นั่งเล่นเพลิน ๆ ไม่รีบ', 'mango', 'grape', 'lychee'],
     ['โทรเลย “อยู่ไหน เอาความจริง”', 'lime', 'watermelon', 'cola'],
-    ['รู้อยู่แล้วว่าจะสาย เลยนัดเผื่อไว้', 'ninja', 'block', 'mango'] ] },
+    ['รู้อยู่แล้วว่าจะสาย เลยนัดเผื่อไว้', 'ninja', 'block', 'mango'],
+    ['ทักไปถามว่าระหว่างทางโอเคไหม', 'apple', 'plum', 'block'] ] },
   { who: 'fashion', q: 'วันหยุดที่ไม่มีแผนอะไรเลย', a: [
     ['นอนกลิ้ง คิดเรื่องในหัวไปเรื่อย', 'grape', 'mango', 'ninja'],
     ['ตื่นเช้าไปวิ่งก่อนแดดออก', 'sport', 'lime', 'block'],
     ['เดินเข้าซอยที่ไม่เคยเข้า', 'lychee', 'mango', 'watermelon'],
-    ['เปิดเพลงดังสุด แล้วเต้นอยู่ในห้อง', 'cola', 'fashion', 'watermelon'] ] },
-  { who: 'mango', q: 'ไปทริปกับเพื่อน คุณรับหน้าที่อะไร', a: [
+    ['เปิดเพลงดังสุด แล้วโยกอยู่ในห้อง', 'cola', 'fashion', 'watermelon'],
+    ['เล่นเกมอยู่ห้อง ปิดแจ้งเตือนทุกแอป', 'ninja', 'block', 'grape'] ] },
+  { who: 'lychee', q: 'ไปทริปกับเพื่อน คุณรับหน้าที่อะไร', a: [
     ['คนทำตารางและแผนสำรอง', 'block', 'sport', 'ninja'],
-    ['คนพกยา ทิชชู่ และขนม', 'apple', 'block', 'plum'],
-    ['ตากล้องและคนคุมธีมชุด', 'fashion', 'cola', 'lychee'],
-    ['คนปล่อยมุกตั้งแต่ล้อหมุน', 'watermelon', 'lychee', 'cola'] ] },
-  { who: 'lychee', q: 'วันนี้พังทั้งวัน ฮีลใจยังไงดี', a: [
+    ['คนพกพาวเวอร์แบงก์ ยา และขนม', 'apple', 'block', 'plum'],
+    ['ตากล้องประจำทริป', 'fashion', 'cola', 'lychee'],
+    ['คนปล่อยมุกตั้งแต่ล้อหมุน', 'watermelon', 'lychee', 'cola'],
+    ['อยู่เฉย ๆ คอยทำตามเพื่อน', 'mango', 'ninja', 'grape'] ] },
+  { who: 'mango', q: 'วันนี้พังทั้งวัน ฮีลใจยังไงดี', a: [
     ['นอน พรุ่งนี้ค่อยว่ากัน', 'grape', 'mango', 'plum'],
     ['ร้องคาราโอเกะให้คอแหบ', 'cola', 'watermelon', 'lime'],
     ['ไปออกกำลังให้เหงื่อท่วม', 'sport', 'lime', 'block'],
-    ['หายไปเงียบ ๆ สักพัก เดี๋ยวกลับมา', 'ninja', 'plum', 'grape'] ] },
+    ['หายไปเงียบ ๆ สักพัก เดี๋ยวกลับมา', 'ninja', 'plum', 'grape'],
+    ['ตัดผม ซื้อของใหม่ให้ตัวเอง', 'fashion', 'lychee', 'apple'] ] },
   { who: 'watermelon', q: 'มีคนพูดไม่ดีใส่เพื่อนคุณ', a: [
     ['สวนเลย ไม่ต้องรอคิว', 'lime', 'sport', 'cola'],
     ['ทำหน้าไม่แคร์ แต่ยืนบังเพื่อนไว้', 'plum', 'ninja', 'apple'],
     ['พาเพื่อนออกมาหาของอร่อยกิน', 'apple', 'mango', 'watermelon'],
-    ['พูดนิ่ง ๆ ประโยคเดียวให้จุก', 'ninja', 'plum', 'block'] ] },
+    ['พูดนิ่ง ๆ ประโยคเดียวให้จุก', 'ninja', 'plum', 'block'],
+    ['คิดคำเถียงเจ๋ง ๆ ออก ตอนถึงบ้านแล้ว', 'grape', 'lychee', 'mango'] ] },
   { who: 'plum', q: 'ถ้าคลิปคุณจะแตะล้านวิว คงเป็นคลิป…', a: [
-    ['แต่งตัวไปซื้อไข่ที่ตลาด', 'fashion', 'apple', 'cola'],
+    ['แต่งตัวเต็มยศไปซื้อไข่ที่ตลาด', 'fashion', 'apple', 'cola'],
     ['ฮาจนคนดูสำลักน้ำ', 'watermelon', 'lychee', 'lime'],
     ['ทดลองว่าถ้าทำแบบนี้จะเป็นยังไง', 'lychee', 'block', 'fashion'],
-    ['โชว์ของที่ซ้อมมาทั้งปี', 'cola', 'sport', 'fashion'] ] },
+    ['โชว์ของที่ซ้อมมาทั้งปี', 'cola', 'sport', 'fashion'],
+    ['ท้ากินเผ็ดระดับสิบ', 'lime', 'sport', 'watermelon'] ] },
   { who: 'ninja', q: 'ก่อนหลับ ในหัวคุณมีอะไร', a: [
     ['ฉากหนังที่แต่งเองทั้งเรื่อง', 'grape', 'lychee', 'fashion'],
     ['พรุ่งนี้ต้องดีกว่าวันนี้', 'sport', 'apple', 'plum'],
     ['ไม่มี หลับไปแล้ว', 'mango', 'grape', 'watermelon'],
-    ['ลิสต์งานพรุ่งนี้ทีละข้อ', 'block', 'ninja', 'sport'] ] },
+    ['ลิสต์งานพรุ่งนี้ทีละข้อ', 'block', 'ninja', 'sport'],
+    ['เพลงท่อนเดิม วนไปร้อยรอบ', 'cola', 'watermelon', 'fashion'] ] },
 ];
 
 const WEIGHTS = [4, 2, 1];
@@ -290,7 +303,7 @@ const memory = {
   load() {
     try {
       const saved = JSON.parse(sessionStorage.picks || '[]');
-      return Array.isArray(saved) && saved.length <= QUESTIONS.length && saved.every(n => [0, 1, 2, 3].includes(n)) ? saved : [];
+      return Array.isArray(saved) && saved.length <= QUESTIONS.length && saved.every(n => [0, 1, 2, 3, 4].includes(n)) ? saved : [];
     } catch { return []; }
   },
 };
@@ -391,7 +404,7 @@ function reveal(t, second) {
   const ready = card(t).then(b => blob = b, () => null);
   on('[data-save]', async () => { await ready; blob ? openPhoto(t, blob) : say('ทำรูปไม่สำเร็จ ลองแคปหน้าจอแทนได้เลย'); });
   on('[data-share]', async () => {
-    const text = `เราเป็น${t.name} “${t.tag}” แล้วเธอล่ะ เป็นขนมอะไรใน Playmore?`;
+    const text = `เราเป็น${t.name} “${t.tag}” แล้วคุณล่ะ เป็นขนมอะไรใน Playmore?`;
     const url = online ? location.origin + location.pathname + '#' + t.id : '';
     const files = blob ? [new File([blob], `playmore-${t.id}.png`, { type: 'image/png' })] : [];
     const message = url ? `${text} ${url}` : text;
@@ -436,27 +449,45 @@ function openPhoto(t, blob) {
 
 async function card(t) {
   const load = async src => { const img = new Image(); img.src = src; await img.decode(); return img; };
-  const [body, logo] = await Promise.all([load(ART[t.id]), load(ART.logo), document.fonts.load('600 80px Mitr', 'ก'), document.fonts.load('400 40px Mitr', 'ก'), document.fonts.load('600 40px Baloo', 'P')]);
+  const buddy = byId(t.buddy), clash = byId(t.clash);
+  const [body, logo, buddyArt, clashArt] = await Promise.all([ART[t.id], ART.logo, ART[buddy.id], ART[clash.id]].map(load));
+  await Promise.all([document.fonts.load('600 80px Mitr', 'ก'), document.fonts.load('400 40px Mitr', 'ก'), document.fonts.load('600 40px Baloo', 'P')]);
   const canvas = document.createElement('canvas'), W = canvas.width = 1080, H = canvas.height = 1920, c = canvas.getContext('2d');
   const font = (weight, size) => { c.font = `${weight} ${size}px Mitr, Baloo, sans-serif`; };
-  const fit = (text, y, weight, size, max) => { do font(weight, size); while (c.measureText(text).width > max && (size -= 4) > 30); c.fillText(text, W / 2, y); };
+  // measured by hand: iPhone Safari ignored textAlign = 'center' here and ran every line off the right edge
+  const center = (text, x, y) => c.fillText(text, x - c.measureText(text).width / 2, y);
+  const fit = (text, x, y, weight, size, max) => { do font(weight, size); while (c.measureText(text).width > max && (size -= 2) > 24); center(text, x, y); };
   c.fillStyle = t.bg; c.fillRect(0, 0, W, H);
-  c.fillStyle = '#fff'; c.beginPath(); c.ellipse(W / 2, 1960, 1000, 660, 0, 0, 7); c.fill();
-  c.drawImage(logo, W / 2 - 160, 110, 320, 320 * 1070 / 2580);
-  c.fillStyle = '#1D1A1C'; c.textAlign = 'center';
-  fit('ฉันเป็น', 350, 400, 54, 900);
-  fit(t.name, 470, 600, 112, 960);
-  fit(t.tag, 556, 600, 54, 960);
-  c.drawImage(body, 140, 590, 800, 800);
-  font(400, 43);
+  c.fillStyle = '#fff'; c.beginPath(); c.ellipse(W / 2, 1960, 1250, 875, 0, 0, 7); c.fill();
+  const ink = '#1D1A1C';
+  c.fillStyle = ink;
+  // the top 200px stay empty: Instagram and Facebook lay their own buttons there
+  c.drawImage(logo, W / 2 - 145, 200, 290, 290 * 1070 / 2580);
+  fit('ฉันเป็น', W / 2, 380, 400, 46, 900);
+  fit(t.name, W / 2, 512, 600, 106, 940);
+  fit(t.tag, W / 2, 586, 600, 50, 940);
+  c.drawImage(body, W / 2 - 280, 600, 560, 560);
+  font(400, 40);
   const words = window.Intl?.Segmenter ? Array.from(new Intl.Segmenter('th', { granularity: 'word' }).segment(t.text), s => s.segment) : t.text.split(/(?= )/);
-  let line = '', y = 1455;
-  for (const w of words) {
-    if (c.measureText(line + w).width > 880) { c.fillText(line.trim(), W / 2, y); line = ''; y += 66; }
-    line += w;
-  }
-  c.fillText(line.trim(), W / 2, y);
-  fit('แล้วคุณล่ะ เป็นขนมอะไร?', 1846, 600, 50, 900);
+  const wrap = max => words.reduce((lines, w) => {
+    if (c.measureText(lines.at(-1) + w).width > max) lines.push('');
+    lines[lines.length - 1] += w;
+    return lines;
+  }, ['']);
+  // narrow the column while the line count holds, so no word is left alone on the last line
+  let max = 890;
+  const count = wrap(max).length;
+  while (wrap(max - 10).length === count) max -= 10;
+  wrap(max).forEach((line, i) => center(line.trim(), W / 2, 1216 + (4 - count) * 29 + i * 58));
+  [['คู่ซี้', buddy, buddyArt], ['คู่ป่วน', clash, clashArt]].forEach(([label, pal, art], i) => {
+    const x = 95 + i * 455, mid = x + 435 / 2;
+    c.fillStyle = pal.bg; c.beginPath(); (c.roundRect || c.rect).call(c, x, 1430, 435, 314, 52); c.fill();
+    c.fillStyle = ink;
+    fit(label, mid, 1482, 400, 36, 380);
+    c.drawImage(art, mid - 92, 1490, 184, 184);
+    fit(pal.name, mid, 1708, 600, 38, 390);
+  });
+  fit('แล้วคุณล่ะ เป็นขนมอะไร?', W / 2, 1822, 600, 48, 900);
   return new Promise((ok, no) => canvas.toBlob(b => b ? ok(b) : no(), 'image/png'));
 }
 
