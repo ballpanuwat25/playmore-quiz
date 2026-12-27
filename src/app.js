@@ -102,7 +102,7 @@ function reveal(t, second) {
         <div class="do"><button class="btn wide" data-share>ส่งให้เพื่อนทาย</button><button class="btn light wide" data-save>เก็บรูปลงสตอรี่</button><p class="say" role="status"></p></div>` : ''}
       <section><h3>ส่วนผสมหลัก</h3><div class="mix" style="--hot:${t.hot}">${t.mix.map(([k, v]) => `<div>${k}<b>${v}%</b><span style="--v:${v}%"></span></div>`).join('')}</div></section>
       <section class="notes"><div><h3>ของดีที่คุณมี</h3><p>${t.good}</p></div><div><h3>ขอเตือนด้วยความรัก</h3><p>${t.care}</p></div></section>
-      <section class="pals">${pal('คู่ซี้', buddy)}${pal('คู่ป่วน', clash)}</section>
+      <section class="pals">${pal('คู่ซี้', buddy)}${pal('คู่กัด', clash)}</section>
       <button class="btn" data-start>${second ? 'เล่นใหม่อีกรอบ' : 'แล้วคุณล่ะ เป็นตัวไหน'}</button>
     </div></div>`, t.bg);
   on('[data-gallery]', openGallery);
@@ -190,7 +190,7 @@ async function card(t) {
   const count = wrap(max).length;
   while (wrap(max - 10).length === count) max -= 10;
   wrap(max).forEach((line, i) => center(line.trim(), W / 2, 1216 + (4 - count) * 29 + i * 58));
-  [['คู่ซี้', buddy, buddyArt], ['คู่ป่วน', clash, clashArt]].forEach(([label, pal, art], i) => {
+  [['คู่ซี้', buddy, buddyArt], ['คู่กัด', clash, clashArt]].forEach(([label, pal, art], i) => {
     const x = 95 + i * 455, mid = x + 435 / 2;
     c.fillStyle = pal.bg; c.beginPath(); (c.roundRect || c.rect).call(c, x, 1430, 435, 314, 52); c.fill();
     c.fillStyle = ink;
