@@ -88,7 +88,7 @@ const QUESTIONS = [
     ['ดูหนัง ฟังเพลง ปล่อยใจชิล ๆ', 'cola', 'mango', 'grape'],
     ['ไปออกกำลังให้เหงื่อท่วม', 'sport', 'lime', 'block'],
     ['หายไปเงียบ ๆ สักพัก เดี๋ยวกลับมา', 'ninja', 'plum', 'grape'],
-    ['ไถโซเชียล', 'fashion', 'lychee', 'apple'] ] },
+    ['ไถโซเชียล ดูคลิปแมวจนลืมเศร้า', 'fashion', 'lychee', 'apple'] ] },
   { who: 'watermelon', q: 'มีคนพูดไม่ดีใส่เพื่อนคุณ', a: [
     ['สวนเลย เอาให้จุก', 'lime', 'sport', 'cola'],
     ['ทำหน้าไม่แคร์ แต่ยืนบังเพื่อนไว้', 'plum', 'ninja', 'apple'],
@@ -99,7 +99,7 @@ const QUESTIONS = [
     ['OOTD ลุควันนี้แต่งตัวยังไง', 'fashion', 'cola', 'sport'],
     ['ฮาจนคนดูสำลักน้ำ', 'watermelon', 'cola', 'lime'],
     ['กินกระจาย ตามหาร้านอร่อย', 'lychee', 'sport', 'lime'],
-    ['ทำขนม/อาหารง่าย ๆ', 'block', 'sport', 'apple'],
+    ['ทำขนม/อาหารง่าย ๆ อร่อยแสงออกปาก', 'block', 'sport', 'apple'],
     ['Makeup look ปัง ๆ', 'lime', 'fashion', 'cola'] ] },
   { who: 'ninja', q: 'ก่อนหลับ ในหัวคุณมีอะไร', a: [
     ['ฉากหนังที่แต่งเองทั้งเรื่อง', 'grape', 'lychee', 'fashion'],
