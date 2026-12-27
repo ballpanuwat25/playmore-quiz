@@ -96,11 +96,11 @@ const QUESTIONS = [
     ['ปลอบใจเพื่อน บอกว่าอย่าไปสนใจ', 'ninja', 'apple', 'mango'],
     ['คิดคำเถียงเจ๋ง ๆ ออก ตอนถึงบ้านแล้ว', 'grape', 'lychee', 'mango'] ] },
   { who: 'plum', q: 'ถ้าคลิปคุณจะแตะล้านวิว คงเป็นคลิป…', a: [
-    ['แต่งตัวเต็มยศไปซื้อไข่ที่ตลาด', 'fashion', 'apple', 'cola'],
-    ['ฮาจนคนดูสำลักน้ำ', 'watermelon', 'lychee', 'lime'],
-    ['ทดลองว่าถ้าทำแบบนี้จะเป็นยังไง', 'lychee', 'block', 'fashion'],
-    ['โชว์ของที่ซ้อมมาทั้งปี', 'cola', 'sport', 'fashion'],
-    ['ท้ากินเผ็ดระดับสิบ', 'lime', 'sport', 'watermelon'] ] },
+    ['OOTD ลุควันนี้แต่งตัวยังไง', 'fashion', 'cola', 'sport'],
+    ['ฮาจนคนดูสำลักน้ำ', 'watermelon', 'cola', 'lime'],
+    ['กินกระจาย ตามหาร้านอร่อย', 'lychee', 'sport', 'lime'],
+    ['ทำขนม/อาหารง่าย ๆ', 'block', 'sport', 'apple'],
+    ['Makeup look ปัง ๆ', 'lime', 'fashion', 'cola'] ] },
   { who: 'ninja', q: 'ก่อนหลับ ในหัวคุณมีอะไร', a: [
     ['ฉากหนังที่แต่งเองทั้งเรื่อง', 'grape', 'lychee', 'fashion'],
     ['พรุ่งนี้ต้องดีกว่าวันนี้', 'sport', 'apple', 'plum'],

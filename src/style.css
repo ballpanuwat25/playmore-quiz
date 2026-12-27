@@ -2,6 +2,8 @@
 @font-face { font-family: Mitr; src: url(fonts/mitr-600.woff2) format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+0E00-0E7F, U+200B-200D, U+25CC; }
 @font-face { font-family: Baloo; src: url(fonts/baloo2-latin.woff2) format('woff2'); font-weight: 400 800; font-display: swap; }
 
+button { font: inherit; }
+
 :root {
   --bg: #FFD23F; --ink: #1D1A1C; --soft: #5E575B; --tape: #FF5F98;
   --out: cubic-bezier(.2, .8, .2, 1); --pop: cubic-bezier(.3, 1.6, .5, 1);
@@ -9,11 +11,12 @@
 }
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; background: var(--bg); transition: background-color .35s var(--out); }
-body { font: 400 1.0625rem/1.65 Mitr, Baloo, 'Leelawadee UI', Thonburi, sans-serif; color: var(--ink); }
-h1, h2, h3, b, button, .btn { font-weight: 600; }
+/* the bundled Latin font only comes in bold, so regular text takes its Latin letters from the phone */
+body { font: 400 1.0625rem/1.65 Mitr, ui-rounded, 'Segoe UI', Roboto, 'Leelawadee UI', Thonburi, sans-serif; color: var(--ink); }
+h1, h2, h3, b, .btn, .link, .count, .tag, .pals button, .grid button { font-weight: 600; font-family: Mitr, Baloo, 'Leelawadee UI', Thonburi, sans-serif; }
 h1, h2, h3 { line-height: 1.3; text-wrap: balance; }
 img { display: block; }
-button, .btn { font: inherit; font-weight: 600; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform .13s var(--out), background-color .13s; }
+button, .btn { color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform .13s var(--out), background-color .13s; }
 button:active { transform: scale(.96); }
 :focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
 h1:focus, h2:focus { outline: none; }
